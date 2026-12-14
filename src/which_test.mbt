@@ -1,10 +1,22 @@
 ///|
-///a bad test
-test "panic file_not_found" {
-  assert_not_eq(@which.which("moon222"), "tt")
+test "file_not_found" {
+  try @which.which("moon222") catch {
+    @which.WhichError::FileNotFound(_) => ()
+    e => raise e
+  } noraise {
+    _ => fail("unexpectedly found moon222")
+  }
 }
 
 ///|
+test "a directory is not an executable file" {
+  try @which.which_in(".", ["src"]) catch {
+    @which.WhichError::FileNotFound(_) => ()
+    e => raise e
+  } noraise {
+    _ => fail("a directory was returned as a file")
+  }
+}
 
 ///|
 ///This test may fail if the current directory is not the root of the project.
