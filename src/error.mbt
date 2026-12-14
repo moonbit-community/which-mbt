@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub suberror WhichError {
   /// when path is not found
   PathNotFound(String)
@@ -11,7 +12,7 @@ pub suberror WhichError {
   UnSupportedPlatform(String)
   /// 
   FileNotFound(String)
-} derive(Debug)
+}
 
 ///|
 pub extend WhichError with @debug.Debug::{to_repr}

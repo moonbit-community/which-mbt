@@ -15,12 +15,13 @@ pub fn which_in(String, Array[String]) -> String raise WhichError
 pub fn which_in_all(String, Array[String]) -> Array[String] raise WhichError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror WhichError {
   PathNotFound(String)
   UnknownPlatform(String)
   UnSupportedPlatform(String)
   FileNotFound(String)
-} derive(@debug.Debug)
+}
 pub fn WhichError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
