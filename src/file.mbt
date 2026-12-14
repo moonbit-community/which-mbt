@@ -30,8 +30,7 @@ fn File::new(
     name: filename,
     path: if filepath[0] == "" {
       match plt {
-        "win32" => ["Path"]
-        "linux" | "darwin" => ["PATH"]
+        "win32" | "linux" | "darwin" => ["PATH"]
         _ => raise UnSupportedPlatform("unknown platform")
       }
     } else {
@@ -60,11 +59,11 @@ fn File::new(
 /// use @fs to check if the file exists
 fn File::find(self : File) -> Array[String] raise WhichError {
   let result = []
-  let xx = @env.get_env_vars().get(self.path[0])
-  if xx is None {
+  let search_path = @env.get_env_var(self.path[0])
+  if search_path is None {
     raise PathNotFound("PATH not found")
   } else {
-    let paths = xx.unwrap().split(self.path_split)
+    let paths = search_path.unwrap().split(self.path_split)
     for path in paths {
       /// replace the backslash to forward slash
       let mut pth = path.replace_all(old="\\", new="/").to_owned()
@@ -81,7 +80,8 @@ fn File::find(self : File) -> Array[String] raise WhichError {
       try @fs.is_file(pth) catch {
         _ => continue
       } noraise {
-        _ => result.push(pth)
+        true => result.push(pth)
+        false => continue
       }
     }
   }
@@ -109,7 +109,8 @@ fn File::find_in(self : File) -> Array[String] raise WhichError {
     try @fs.is_file(pth) catch {
       _ => raise FileNotFound("no such file or directory")
     } noraise {
-      _ => result.push(pth)
+      true => result.push(pth)
+      false => continue
     }
   }
   result
